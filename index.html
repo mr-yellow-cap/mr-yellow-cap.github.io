@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f6f3">
+<title>Скилл для Claude: свой герой на YouTube</title>
+<meta name="description" content="Скилл для Claude поможет придумать персонажа, напишет с вами сценарий и смонтирует ролик. Монтировать самому не нужно.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Заведите своего героя на YouTube">
+<meta property="og:description" content="Скилл для Claude поможет придумать персонажа, напишет с вами сценарий и смонтирует ролик. Монтировать самому не нужно.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preload" as="image" href="hero.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&family=Rubik:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{--black:#09070b;--blue:#12325c;--ink:#17110e;--ye:#ffb91a;--or:#ff6a0a;--out:cubic-bezier(.23,1,.32,1);--pad:20px}
+*{box-sizing:border-box;margin:0}
+html{background:#f4f6f3}
+body{color:var(--ink);font:400 18px/1.5 Geologica,system-ui,sans-serif}
+main{overflow-x:clip}
+::selection{background:var(--ye);color:var(--ink)}
+h1,h2,h3{font-family:Rubik,Geologica,sans-serif;font-weight:900;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(36px,10.4vw,48px)}
+ul{list-style:none;padding:0}
+img{display:block}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:0 30px;border-radius:18px;background:var(--ye);color:var(--ink);font-weight:600;font-size:19px;text-decoration:none;transition:transform 160ms var(--out),background-color 160ms ease}
+.cta:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--ye);outline-offset:4px;border-radius:12px}
+.hero :focus-visible,.pack :focus-visible,.white :focus-visible{outline-color:var(--blue)}
+
+/* первый экран: утка под денежным дождём */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;background:radial-gradient(circle at var(--hx,50%) 34%,#fff 0,#f1f4f0 38%,#dfe7e0 100%);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.actor{position:absolute;left:0;right:0;top:20px;bottom:var(--cut,46svh)}
+.actor .body{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+.actor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.actor::before{content:"";position:absolute;left:50%;bottom:-1.5%;height:9%;aspect-ratio:7;transform:translateX(-50%);background:radial-gradient(closest-side,#1b2a2070,#1b2a2000)}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:calc(var(--cut,46svh) + 40px);background:linear-gradient(0deg,#e6ece6 0,#e9efe9f2 80%,#e9efe900);pointer-events:none}
+.copy{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:26px}
+h1{font-size:clamp(35px,11vw,54px)}
+.copy p{margin:14px 0 20px;color:#38342f;line-height:1.42}
+.copy .cta{width:100%}
+
+/* рюкзак: одна длинная сцена */
+.pack{height:580vh;height:580svh;background:#c9dfd0;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(circle at var(--lx,50%) 42%,#edf6ef 0,#d9eadd 30%,#c9dfd0 60%,#b2cfbc 100%)}
+.stage>*{position:absolute}
+.stage h2{left:var(--pad);right:var(--pad);top:9svh;text-align:center;will-change:transform,opacity}
+.duck{left:0;top:0;width:400px;height:868px;transform-origin:0 0;will-change:transform}
+.duck img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.duck img.on{opacity:1}
+.thing{left:0;top:0;width:400px;height:400px;margin:-200px 0 0 -200px;background-size:400% 300%;will-change:transform,opacity;opacity:0}
+#play{background-size:contain;background-repeat:no-repeat;background-position:center}
+.lines{left:0;right:0;bottom:0;height:35svh;min-height:300px}
+.lines::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#c3dbcb 80%,#c3dbcb00);opacity:var(--pan,0)}
+.lines li{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(20px,5svh,48px);min-height:182px;opacity:0;visibility:hidden}
+.lines li.on{visibility:visible}
+.lines h3{font-size:clamp(31px,9vw,42px)}
+.lines p{margin-top:10px;max-width:27em;line-height:1.42;color:#2c2a25}
+
+/* агенты под звёздным небом */
+.crew{position:relative;background:radial-gradient(ellipse at 50% 0,#14204a 0,#0a1130 46%,#050918 100%);color:#fff;padding:96px var(--pad) 100px;overflow:hidden}
+.crew>*{position:relative}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.crew .lead{margin-top:16px;max-width:31em;color:#cfd6ee}
+.crew ol{list-style:none;padding:0;margin-top:44px;display:grid;gap:30px}
+.crew li{display:grid;grid-template-columns:min(150px,36vw) minmax(0,1fr);gap:16px;align-items:center}
+.pic{width:min(150px,36vw);aspect-ratio:1}
+.pic img{width:100%;height:100%;-webkit-mask-image:linear-gradient(0deg,#0000 1%,#000 17%);mask-image:linear-gradient(0deg,#0000 1%,#000 17%)}
+.crew h3{font-size:clamp(17px,5.6vw,23px);line-height:1.08}
+.crew li p{margin-top:8px;font-size:16px;line-height:1.4;color:#d8def2}
+
+/* режиссёр */
+.boss{background:#fff;padding:96px 0 92px}
+.boss .in{padding:0 var(--pad)}
+.boss .lead{margin-top:16px;max-width:30em}
+.chair{height:min(54svh,460px);width:auto;margin:18px auto 14px;will-change:transform}
+.need{display:grid;gap:22px}
+.need h3{font-size:25px}
+.need p{margin-top:5px;max-width:32em}
+.no{margin-top:38px;font-weight:500;max-width:34em}
+.no b{font:900 25px/1.1 Rubik,sans-serif;letter-spacing:-.03em;display:block;margin-bottom:8px}
+
+/* цена */
+.buy{position:relative;background:radial-gradient(circle at 27% 56%,#d9500a 0,#7a2806 22%,#25100a 42%,var(--black) 60%);color:#fff;overflow:hidden;padding:92px var(--pad) 0}
+.sum{font:900 clamp(58px,18.5vw,84px)/1 Rubik,sans-serif;letter-spacing:-.05em;margin-top:20px;color:var(--ye);white-space:nowrap}
+.note{color:#cfc5be;font-size:16px}
+.buy ul{margin:26px 0 28px;display:grid;gap:18px}
+.buy h3{font-size:23px;line-height:1.1;color:var(--ye)}.buy li p{margin-top:4px;font-size:17px;line-height:1.4}
+.hook{text-wrap:balance;margin-top:12px;font-weight:500;font-size:21px;line-height:1.3}
+.note.after{margin-top:12px}
+
+.buy .cta{width:100%}
+.buy img{height:min(620px,150vw);width:auto;margin:34px auto -8px;transform-origin:50% 100%}
+
+.faq{background:#fff;padding:92px var(--pad) 0}
+.faq .qs{margin-top:18px}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 0;font-weight:600;font-size:20px;line-height:1.28}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{flex:none;width:40px;height:40px;padding:12px;border-radius:50%;background:var(--ye);stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform 220ms var(--out)}
+.faq details[open] svg{transform:rotate(180deg)}
+.faq details p{padding:0 50px 18px 0;max-width:38em}
+.bye{display:flex;align-items:flex-end;gap:4px;margin-top:34px}
+.bye img{width:190px;height:auto;margin-left:-14px;flex:none}
+.bye p{padding-bottom:64px;font-size:19px;line-height:1.35}
+.bye a{color:inherit;font-weight:600;text-underline-offset:4px;overflow-wrap:anywhere}
+
+@media(hover:hover) and (pointer:fine){.cta:hover{background:#ffcb4d}}
+@media(min-width:900px){
+  :root{--pad:max(56px,calc(50vw - 640px))}
+  body{font-size:20px}
+  h2{font-size:clamp(50px,5.4vw,82px)}
+  .hero{--hx:70%}
+  .actor{left:auto;right:max(10px,calc(50vw - 860px));top:5svh;bottom:5svh;width:min(80svh,48vw)}
+  .hero::after{inset:0 auto 0 0;height:auto;width:60%;background:linear-gradient(90deg,#eaf0ea 0,#eaf0eaeb 62%,#eaf0ea00)}
+  .copy{right:auto;width:min(50vw,700px);bottom:auto;top:50%;transform:translateY(-50%)}
+  h1{font-size:clamp(56px,6.5vw,104px);line-height:.98}
+  .copy p{font-size:22px;margin:28px 0 34px;max-width:25em}
+  .copy .cta{width:auto}
+  .cta{min-height:70px;padding:0 40px;font-size:21px}
+  .stage h2{top:8svh}
+  .lines{top:0;height:auto;right:auto;width:50%}.lines::before{content:none}
+  .lines li{right:0;bottom:auto;top:50%;transform:translateY(-50%);min-height:0}
+  .lines h3{font-size:clamp(46px,5vw,80px)}
+  .lines p{margin-top:22px;font-size:23px;max-width:22em}
+  .crew{padding-block:130px 170px}.crew h2{max-width:12em}
+  .crew ol{grid-template-columns:repeat(3,1fr);gap:64px 56px;margin-top:70px}
+  .crew li{display:block}.crew li:nth-child(3n+2){transform:translateY(56px)}
+  .pic{width:min(330px,100%)}.crew h3{font-size:30px;margin-top:14px}.crew li p{font-size:18px;max-width:19em}
+  .boss{padding:90px 0 84px}.boss h2{font-size:clamp(44px,4.5vw,70px)}
+  .boss .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 70px;align-items:center}
+  .boss .top{grid-column:2;align-self:end}.chair{grid-area:1/1/span 2;height:min(72svh,680px);margin:0 auto}
+  .boss .low{grid-column:2;margin-top:38px;align-self:start}
+  .need{grid-template-columns:1fr 1fr;gap:28px 34px}.need p,.no{font-size:18px}
+  .buy{min-height:min(100svh,860px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:center;gap:60px}
+  .buy img{grid-area:1/1;height:min(88svh,780px);align-self:end;margin:40px auto 24px}
+  .sum{font-size:clamp(70px,min(7vw,13vh),120px);margin-top:16px}
+  .lines .fin{max-width:8.6em;font-size:clamp(38px,4.6vw,76px)}
+  .buy{padding-block:36px}.buy h2{font-size:clamp(42px,4.2vw,72px)}.hook{font-size:23px}
+  .buy ul{margin:22px 0 26px;grid-template-columns:1fr 1fr;gap:16px 34px}.buy h3{font-size:clamp(18px,1.55vw,24px)}.buy li p{font-size:16px}
+  .buy .cta{width:auto}
+  .faq{padding-block:130px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 70px}
+  .faq .qs{margin:0;grid-area:1/2/span 2;padding-bottom:110px}.faq summary{font-size:25px;padding:21px 0}
+  .bye{align-self:end;margin-top:40px}.bye img{width:300px;margin-left:-30px}.bye p{padding-bottom:120px;font-size:21px}
+}
+@media(max-width:899px){.crew,.boss,.buy,.faq{padding-top:68px}.crew,.boss{padding-bottom:68px}}
+@media(max-width:360px){
+  h1{font-size:33px}.copy p{font-size:16px;margin:10px 0 14px}.copy .cta{min-height:56px}
+  .bye img{width:136px;margin-left:-6px}.bye p{padding-bottom:36px}
+  .crew li{grid-template-columns:31vw minmax(0,1fr);gap:12px}.pic{width:31vw}
+}
+/* телефон боком */
+@media(max-width:899px) and (max-height:520px) and (orientation:landscape){
+  .hero{--hx:74%;min-height:330px}
+  .actor{left:auto;right:8px;top:8px;bottom:12px;width:42vw}
+  .hero::after{inset:0 auto 0 0;height:auto;width:66%;background:linear-gradient(90deg,#eaf0ea 0,#eaf0eaeb 66%,#eaf0ea00)}
+  .copy{right:auto;width:54vw;bottom:auto;top:50%;transform:translateY(-50%)}
+  h1{font-size:clamp(30px,5vw,42px)}.copy p{font-size:16px;margin:10px 0 14px}.copy .cta{width:auto;min-height:52px}
+  .stage{min-height:0}.stage h2{font-size:32px;top:5svh}
+  .lines{height:38svh;min-height:0}.lines li{min-height:0;bottom:12px}.lines h3{font-size:26px}.lines p{margin-top:4px;font-size:16px;max-width:none}
+  .chair{height:80svh}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important}
+  .pack,.stage,.lines{position:static;height:auto;min-height:0;width:auto}
+  .stage{padding:64px var(--pad)}
+  .stage .duck,.stage .thing,.lines::before{display:none}
+  .stage h2,.lines li{position:static;opacity:1!important;visibility:visible!important;transform:none!important;text-align:left}
+  .lines li{min-height:0;margin-top:28px}.lines h3{font-size:30px}.lines p{margin-top:8px}
+}
+.buy .alt{margin:10px 0 6px;color:#fff;font-weight:600;font-size:22px;line-height:1.3}
+</style>
+<noscript><style>.pack,.stage,.lines{position:static;height:auto;min-height:0;width:auto}
+  .stage{padding:64px var(--pad)}
+  .stage .duck,.stage .thing,.lines::before{display:none}
+  .stage h2,.lines li{position:static;opacity:1!important;visibility:visible!important;transform:none!important;text-align:left}
+  .lines li{min-height:0;margin-top:28px}.lines h3{font-size:30px}.lines p{margin-top:8px}</style></noscript>
+</head>
+<body>
+<main>
+<section class="hero">
+  <canvas id="far" aria-hidden="true"></canvas>
+  <div class="actor"><div class="body" id="body"><img src="hero.webp" alt="Mr. Yellow в кресле под дождём из купюр" width="875" height="1300"></div></div>
+  <canvas id="near" aria-hidden="true"></canvas>
+  <div class="copy">
+    <h1>Заведите своего героя на&nbsp;YouTube</h1>
+    <p>Скилл — это файл для Claude. С ним вы придумаете персонажа, напишете сценарий и получите смонтированный ролик.</p>
+    <a class="cta" href="#price">Купить скилл</a>
+  </div>
+</section>
+
+<section class="pack" id="pack">
+  <div class="stage" id="stage">
+    <h2 id="packh">Всё для ролика у&nbsp;него в&nbsp;рюкзаке</h2>
+    <div class="duck" id="duck"><img class="on" src="yellow-0.webp?3" alt="Mr. Yellow с рюкзаком"><img src="yellow-1.webp?3" alt=""><img src="yellow-2.webp?3" alt=""><img src="yellow-3.webp?3" alt=""></div>
+    <div class="thing" style="background-image:url(item-lens.webp)"></div>
+    <div class="thing" style="background-image:url(item-script.webp)"></div>
+    <div class="thing" style="background-image:url(item-mic.webp)"></div>
+    <div class="thing" style="background-image:url(item-camera.webp)"></div>
+    <div class="thing" style="background-image:url(item-clap.webp)"></div>
+    <div class="thing" id="play" style="background-image:url(item-play.webp)"></div>
+    <ul class="lines" id="lines">
+      <li><h3>Ищет нишу</h3><p>Задаёт 8 вопросов, проверяет, не тесно ли в теме, и разбирает популярные ролики конкурентов.</p></li>
+      <li><h3>Пишет сценарий</h3><p>Сначала три хука на выбор: это первые секунды, которые цепляют зрителя. Потом превью, название и весь текст.</p></li>
+      <li><h3>Говорит на любом языке</h3><p>Не просто переводит, а пишет заново, как говорят носители. Отдельный агент ловит нейрослоп и кальку. Озвучиваете в нейросети (ElevenLabs, MiniMax и другие).</p></li>
+      <li><h3>Готовит кадры</h3><p>Пишет промпт для каждой картинки, описание героя уже внутри. Вставляете в ChatGPT, Nano Banana, Seedream или другую нейросеть.</p></li>
+      <li><h3>Монтирует за вас</h3><p>Графика появляется ровно под слова, цифры считают на глазах, сцены перетекают одна в другую. И шортсы из готового ролика.</p></li>
+      <li><h3 class="fin">Ролик&nbsp;готов. А&nbsp;вы не&nbsp;монтировали</h3><p>Видео в Full HD, субтитры, название и описание уже в папке. Посмотрите и жмите «Опубликовать».</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="crew" id="crew">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <h2>Над роликом работают шесть агентов</h2>
+  <p class="lead">Это отдельные роли внутри скилла: у каждой своё задание и свежий взгляд. Последнее слово всегда за вами.</p>
+  <ol id="crewlist">
+    <li><div class="pic"><img src="agent-0.webp" alt="" width="640" height="640" loading="lazy"></div><div><h3>Аналитик конкурентов</h3><p>Разбирает популярный чужой ролик: чем он цепляет и что попробовать вам.</p></div></li>
+    <li><div class="pic"><img src="agent-1.webp" alt="" width="640" height="640" loading="lazy"></div><div><h3>Рецензент сценария</h3><p>Сверяет цифры с источниками, ищет, где скучно, и следит, чтобы перевод звучал живо, а не как у нейросети.</p></div></li>
+    <li><div class="pic"><img src="agent-2.webp" alt="" width="640" height="640" loading="lazy"></div><div><h3>Креативный продюсер</h3><p>Следит, чтобы на экране всё время что-то происходило. Приносит одну-две смелые идеи.</p></div></li>
+    <li><div class="pic"><img src="agent-3.webp" alt="" width="640" height="640" loading="lazy"></div><div><h3>Звукорежиссёр</h3><p>Находит, где зритель заскучает, и подсказывает, куда поставить звук или паузу.</p></div></li>
+    <li><div class="pic"><img src="agent-4.webp" alt="" width="640" height="640" loading="lazy"></div><div><h3>Редактор кадра</h3><p>Ловит опечатки, обрезанного героя и текст, который не прочесть с телефона.</p></div></li>
+    <li><div class="pic"><img src="agent-5.webp" alt="" width="640" height="640" loading="lazy"></div><div><h3>Выпускающий редактор</h3><p>Последним проверяет готовый файл и говорит «стоп», если загружать рано.</p></div></li>
+  </ol>
+</section>
+
+<section class="boss white" id="boss">
+  <div class="in">
+    <div class="top"><h2>А вы за&nbsp;режиссёра</h2><p class="lead">Монтировать не нужно. Вы выбираете, утверждаете и говорите, что поправить. Для этого понадобятся:</p></div>
+    <img class="chair" id="chair" src="chair.webp" alt="Mr. Yellow в режиссёрском кресле с мегафоном" width="1024" height="1536" loading="lazy">
+    <div class="low">
+      <div class="need">
+        <div><h3>Подписка Claude</h3><p>Нужна платная: монтаж требует лимита, на бесплатной версии его недостаточно.</p></div>
+        <div><h3>Картинки и голос</h3><p>Эти сервисы оплачиваются отдельно. Проверьте, что они работают в вашей стране.</p></div>
+        <div><h3>Компьютер</h3><p>С приложением Claude и бесплатной программой Python. Одного телефона не хватит.</p></div>
+        <div><h3>Несколько дней</h3><p>На первый ролик. Героя делают один раз, дальше быстрее.</p></div>
+      </div>
+      <p class="no"><b>Ролика в один клик не будет</b>Просмотры и доход тоже никто не гарантирует. Скилл берёт рутину, решения остаются за вами.</p>
+    </div>
+  </div>
+</section>
+
+<section class="buy" id="price">
+  <div>
+    <h2>Забирайте рюкзак</h2>
+    <p class="hook">Целая видеостудия в&nbsp;одном файле</p>
+    <!-- ЦЕНА: в Lava.top стоит 21 $ и 1 790 ₽ -->
+    <p class="sum">9 990 ₸</p><p class="alt">21&nbsp;$ или 1&nbsp;790&nbsp;₽</p><p class="note">Платите один раз, пользуетесь сколько угодно</p>
+    <ul>
+      <li><h3>Монтажёр внутри файла</h3><p>Графика, анимация, переходы и звук под ваш голос.</p></li>
+      <li><h3>Шесть профи в команде</h3><p>Агенты: от аналитика до выпускающего редактора.</p></li>
+      <li><h3>Никакого «с&nbsp;чего начать?»</h3><p>9 руководств ведут от ниши до загрузки.</p></li>
+      <li><h3>Помнит ваш канал</h3><p>Открыли новый чат и продолжили с того же места.</p></li>
+      <li><h3>Объясняет по-русски</h3><p>Пошаговая инструкция для новичка.</p></li>
+    </ul>
+    <!-- ОПЛАТА: ссылка на товар в Lava.top -->
+    <a class="cta" href="https://app.lava.top/products/94097d67-5c83-456c-b3cf-2b203b92cd3e">Купить скилл</a>
+    <p class="note after">Оплата на Lava.top: в рублях картой РФ, в долларах — остальными. Файлы придут сразу после оплаты.</p>
+  </div>
+  <img id="point" src="point.webp" alt="Mr. Yellow протягивает открытый рюкзак" width="521" height="1200" loading="lazy">
+</section>
+
+<section class="faq white" id="faq">
+  <h2>Вопросы</h2>
+  <div class="qs">
+    <details><summary>Я никогда не монтировал. Справлюсь?<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 5l6 6 6-6"/></svg></summary><p>Уметь монтировать не нужно, это делает скилл. Он объясняет простыми словами и ведёт по шагам. Вы делаете картинки и озвучку, смотрите черновик и говорите, что изменить.</p></details>
+    <details><summary>На каком языке будет ролик?<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 5l6 6 6-6"/></svg></summary><p>На любом, для которого есть голос в сервисе озвучки. С Claude вы общаетесь на своём. Если вы его не знаете, перед выпуском покажите ролик носителю.</p></details>
+    <details><summary>Работает на Windows и Mac?<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 5l6 6 6-6"/></svg></summary><p>Да, ставится одинаково. Нужно приложение Claude.</p></details>
+    <details><summary>Можно поделиться скиллом с другом?<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 5l6 6 6-6"/></svg></summary><p>Нет. Он для ваших каналов, передавать и перепродавать его нельзя.</p></details>
+  </div>
+  <div class="bye"><img src="wave.webp" alt="Mr. Yellow машет рукой" width="460" height="645" loading="lazy"><p>Остался вопрос?<br><a href="https://ig.me/m/mr.yellow_cap">Напишите мне</a></p></div>
+</section>
+</main>
+
+<script src="bill.js"></script>
+<script>
+const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,seg=(p,a,b)=>cl((p-a)/(b-a)),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,out=k=>1-Math.pow(1-k,3);
+const back=k=>1+2.4*Math.pow(k-1,3)+1.4*Math.pow(k-1,2);
+
+/* --- денежный дождь: настоящие объёмные купюры на WebGL --- */
+let sharp=1.5,slow=0,heroOn=true,gust=0,mx=0,my=0,sx=0,sy=0;
+function rain(cv,make){const gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:true});if(!gl)return null;cv.addEventListener('webglcontextlost',()=>{cv.style.visibility='hidden'},{once:true});
+  const VS=`attribute vec2 a;uniform mat3 R;uniform vec3 P;uniform vec2 V;uniform vec4 C;uniform float S;varying vec2 q;varying vec3 n;varying vec3 w;
+  void main(){q=a*1.12;vec2 m=q*vec2(1.,.43);vec2 d=vec2(cos(C.x),sin(C.x));float k=dot(m,d);
+    float z=C.y*sin(k*2.6+C.z)+C.w*k*k,g=C.y*2.6*cos(k*2.6+C.z)+2.*C.w*k;
+    n=R*normalize(vec3(-g*d.x,-g*d.y,1.));m-=d*k*min(.3,g*g*.12);vec3 o=R*vec3(m,z)*S;w=o+P;float f=1400./(1400.-w.z);
+    gl_Position=vec4(w.xy*f/V*2.,-o.z/S*.4,1.);}`;
+  const FS=`precision mediump float;uniform sampler2D T;uniform float B;uniform float F;varying vec2 q;varying vec3 n;varying vec3 w;
+  void main(){vec2 e=1.-abs(q);float s=.006+B*.05;float al=smoothstep(-s,s,e.x)*smoothstep(-s*2.2,s*2.2,e.y);if(al<.02)discard;
+    vec2 u=clamp(q*.5+.5,.004,.996);vec3 N=normalize(n);bool front=gl_FrontFacing;if(!front){N=-N;u.x=1.-u.x;}
+    u.y=(1.-u.y)*.5+(front?0.:.5);vec3 c=texture2D(T,u,B*4.6).rgb;
+    float l=dot(N,normalize(vec3(-.35,.75,.62)));float li=.68+.4*max(l,0.)+.08*max(-l,0.);float sp=pow(max(dot(N,normalize(vec3(-.2,.45,.9))),0.),18.)*.16;
+    c=pow(c,vec3(1.3))*li+sp;c=mix(c,vec3(.93,.955,.93),F);al*=1.-F*.35;gl_FragColor=vec4(c*al,al);}`;
+  const pr=gl.createProgram();for(const[k,c]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(k);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));return null}gl.attachShader(pr,o)}
+  gl.linkProgram(pr);gl.useProgram(pr);const U={};for(const k of"RPVCSBFT")U[k]=gl.getUniformLocation(pr,k);
+  const X=22,Y=8,v=[],ix=[];for(let y=0;y<=Y;y++)for(let x=0;x<=X;x++)v.push(x/X*2-1,y/Y*2-1);for(let y=0;y<Y;y++)for(let x=0;x<X;x++){const i=y*(X+1)+x;ix.push(i,i+1,i+X+1,i+1,i+X+2,i+X+1)}
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,"a");gl.linkProgram(pr);gl.useProgram(pr);for(const k of"RPVCSBFT")U[k]=gl.getUniformLocation(pr,k);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  let w=0,h=0,fd=0,list=[],ready=false;const im=new Image;im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    const an=gl.getExtension("EXT_texture_filter_anisotropic");if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);ready=true;draw(0)};im.src=window.BILL;
+  function fit(){const W=cv.clientWidth,H=cv.clientHeight;const d=Math.min(devicePixelRatio||1,sharp);if(W===w&&Math.abs(H-h)<2&&d===fd)return;fd=d;const nw=W!==w;w=W;h=H;cv.width=w*d;cv.height=h*d;gl.viewport(0,0,cv.width,cv.height);if(nw)list=make(w,h).sort((a,b)=>a.z-b.z);draw(0)}
+  function draw(dt){if(!ready||gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.V,w,h);
+    for(const b of list){if(!b.lie){b.t+=dt;const f=1400/(1400-b.z),L=h/2/f+b.s*1.15;b.y-=(b.v+gust*b.v*.02)*dt;b.x+=(Math.sin(b.t*b.w+b.a)*b.v*.34+sx*b.v*.9)*dt;if(b.y<-L){b.y=L;b.x=b.x0}else if(b.y>L)b.y=-L;
+        b.rx+=b.dx*dt*(1+gust*.004);b.rz+=b.dz*dt}
+      const ry=b.lie?0:b.ry+Math.sin(b.t*b.w+b.a)*.55,cx=Math.cos(b.rx),X=Math.sin(b.rx),cy=Math.cos(ry),Yy=Math.sin(ry),cz=Math.cos(b.rz),Zz=Math.sin(b.rz);
+      // Rx * Ry * Rz, столбцами
+      gl.uniformMatrix3fv(U.R,false,[cy*cz,cx*Zz+X*Yy*cz,X*Zz-cx*Yy*cz,-cy*Zz,cx*cz-X*Yy*Zz,X*cz+cx*Yy*Zz,Yy,-X*cy,cx*cy]);
+      gl.uniform3f(U.P,b.x,b.y,b.z);gl.uniform4f(U.C,b.c,b.b*(b.lie?1:.75+.35*Math.sin(b.t*1.7+b.a)),b.t*1.3+b.a,b.k);gl.uniform1f(U.S,b.s);gl.uniform1f(U.B,b.blur);gl.uniform1f(U.F,b.fog);gl.clear(gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}}
+  return{fit,draw}}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const note=(x,y,z,s,o)=>({x,y,z,s,x0:x,t:rnd(0,9),v:rnd(62,100)*(1+z/1800),w:rnd(.7,1.3),a:rnd(0,6.3),rx:rnd(0,6.3),ry:rnd(-.5,.5),rz:rnd(-1.2,1.2),dx:rnd(.35,.95)*(Math.random()<.5?-1:1),dz:rnd(-.25,.25),c:rnd(-.6,.6),b:rnd(.1,.22),k:rnd(-.25,.25),blur:0,fog:0,...o});
+const farMoney=rain($("far"),(w,h)=>{const big=w>=900,s=big?Math.min(118,h*.15):Math.min(70,w*.17),n=big?34:26,l=[];
+  for(let i=0;i<n;i++){const d=i/(n-1),z=mix(-1500,-60,d),f=1400/(1400-z),x=((i*.5698+.13)%1-.5)*(w*1.08)/f;l.push(note(x,((i*.7549+.31)%1-.5)*(h/f+s*2),z,s*1.15,{blur:Math.pow(1-d,1.4)*.62,fog:Math.pow(1-d,1.1)*.62}))}
+  // купюры на полу вокруг кресла
+  const a=document.querySelector(".actor"),bx=a.offsetLeft+a.offsetWidth/2-w/2,by=h/2-(a.offsetTop+a.offsetHeight),u=a.offsetHeight*.13;
+  for(const[x,y,q]of[[-2.9,.42,.4],[2.7,.5,-.5],[-1.9,.16,-.2],[1.7,.2,.7],[-3.3,-.02,1.1],[3.2,.04,.2],[-.9,.3,.9],[.8,.36,-.8],[2.4,-.16,-1.2],[-2.3,-.2,.1]])l.push(note(bx+x*u,by+y*u,-20+y*-60,u*.82,{lie:1,rx:-1.2,rz:q,b:.05,k:.05}));
+  return l});
+const nearMoney=rain($("near"),(w,h)=>{const big=w>=900,s=big?Math.min(150,h*.19):Math.min(w*.23,h*.25),l=[],xs=big?[.5,.95,1]:[.02,.98,.12];
+  xs.forEach((x,i)=>{const z=[260,420,120,200][i],f=1400/(1400-z);l.push(note((x-.5)*w/f,(i*.37%1-.5)*h*1.3,z,s,{blur:[.3,.55,.1,.2][i],v:rnd(105,145)}))});return l});
+if(matchMedia("(hover:hover)").matches)addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+/* --- звёздное небо и созвездие из агентов --- */
+const sky=$("sky"),crew=$("crew"),sg=sky.getContext("2d");let stars=[],dots=[],crewOn=false,sw=0,sh=0;
+function night(){const d=Math.min(devicePixelRatio||1,1.5);sw=crew.clientWidth;sh=crew.clientHeight;sky.width=sw*d;sky.height=sh*d;sg.setTransform(d,0,0,d,0,0);
+  let q=7;const R=()=>(q=q*16807%2147483647)/2147483647;stars=Array.from({length:Math.round(sw*sh/5200)},()=>({x:R()*sw,y:R()*sh,r:.4+Math.pow(R(),4)*1.9,p:R()*6.3,s:.5+R()*1.8,c:R()>.82?"#ffd9a0":"#fff"}));
+  const b=crew.getBoundingClientRect();dots=[...document.querySelectorAll(".pic")].map(e=>{const c=e.getBoundingClientRect();return[c.left-b.left+c.width/2,c.top-b.top+c.height/2]})}
+function drawSky(t){sg.clearRect(0,0,sw,sh);for(const s of stars){sg.globalAlpha=calm?.7:.35+.6*Math.abs(Math.sin(t*s.s*.6+s.p));sg.fillStyle=s.c;sg.beginPath();sg.arc(s.x,s.y,s.r,0,6.3);sg.fill()}
+  sg.globalAlpha=.55;sg.strokeStyle="#ffb91a";sg.lineWidth=1.6;sg.setLineDash([2,9]);sg.lineCap="round";
+  let k=(calm?1:seg(innerHeight*.8-crew.getBoundingClientRect().top,dots[0][1],dots[5][1]))*5;for(let i=0;i<5&&k>0;i++,k--){const a=dots[i],b=dots[i+1],m=Math.min(1,k);if(b[0]<a[0]-60)continue;sg.beginPath();sg.moveTo(a[0],a[1]);sg.lineTo(mix(a[0],b[0],m),mix(a[1],b[1],m));sg.stroke()}sg.setLineDash([]);sg.globalAlpha=1}
+
+/* --- рюкзак --- */
+const duck=$("duck"),views=[...duck.children],things=[...document.querySelectorAll(".thing")],rows=[...$("lines").children],title=$("packh"),pack=$("pack"),stage=$("stage");
+let W=0,H=0,top0=0,len=1,wide=false,p=0,shown=-1,view=0;
+function size(){const c=document.querySelector('.copy'),hr=c.parentNode;hr.style.setProperty('--cut',hr.offsetHeight-c.offsetTop+(innerWidth<900?22:0)+'px');farMoney&&farMoney.fit();nearMoney&&nearMoney.fit();W=stage.clientWidth;H=stage.clientHeight;wide=innerWidth>=900;top0=pack.getBoundingClientRect().top+scrollY;len=pack.offsetHeight-H;night();stage.style.setProperty("--lx",wide?"70%":"50%")}
+const A=.14,Z=.87,ST=(Z-A)/5;                       // начало и конец показа предметов
+function turn(v){if(v!==view){views[view].classList.remove("on");views[v].classList.add("on");view=v}}
+function draw(t){
+  const M=Math.min(W,H*.62),Q=Math.min(H,W*.54),cx=wide?W*.7:W*.5,end=io(seg(p,Z,.95)),zoom=io(seg(p,.08,A));
+  // утка: оборот → камера к рюкзаку → обратно лицом
+  const t1=seg(p,.02,.085)*3,t2=end*3,a=p<.5?t1:3-t2,v=Math.round(a);turn(v);
+  const edge=1-.28*Math.pow(Math.abs(a-v)*2,2);
+  const h0=wide?H*.76:H*.66,f0=wide?H*.98:H*.95,h1=wide?H*1.55:H*1.16,f1=wide?H*1.31:H*1.05,h2=wide?H*.66:H*.42,f2=wide?H*.97:H*.665;
+  const z=zoom*(1-end),h=mix(mix(h0,h1,zoom),h2,end),f=mix(mix(f0,f1,zoom),f2,end),s=h/868;
+  duck.style.transform=`translate(${cx-200*s*edge}px,${f-h}px) scale(${s*edge},${s})`;duck.style.filter=z>.02?`brightness(${1+.04*z}) blur(${(2.2*z).toFixed(1)}px)`:"";
+  stage.style.setProperty('--pan',zoom);const te=seg(p,.075,.12);title.style.opacity=1-te;title.style.transform=`translateY(${-60*te}px)`;
+  const bx=cx,by=f-h*.585;                            // сам рюкзак
+  let now=-1;
+  for(let i=0;i<5;i++){const e=things[i],q=(p-A-i*ST)/ST,big=(wide?Math.min(W*.4,H*.72):Math.min(W*.86,H*.46))/400,small=(wide?H*.15:M*.185)/400;
+    if(q<=0){e.style.opacity=0;continue}
+    const inn=cl(q/.42),leave=io(seg(q,.86,1.16)),fly=back(inn);if(q>.1&&q<.98)now=i;
+    const hx=cx,hy=wide?H*.47:H*.35,arc=Math.sin(inn*Math.PI)*H*.13;
+    const lx=wide?cx+(i-2)*H*.165:W*(.12+i*.19),ly=wide?H*.1:H*.075;       // собранные предметы
+    const an=(-158+i*34)*Math.PI/180,R=wide?Q*.43:M*.41,ex=cx+Math.cos(an)*R*(wide?.88:1),ey=(wide?H*.56:H*.36)+Math.sin(an)*R*(wide?1:.82); // финальное кольцо
+    let x=mix(mix(bx,hx,fly),lx,leave),y=mix(mix(by,hy,fly)-arc,ly,leave),k=mix(mix(.12,big,cl(fly,0,1.1)),small,leave);
+    x=mix(x,ex,end);y=mix(y,ey,end);k=mix(k,(wide?Q*.24:M*.31)/400,end);
+    const idle=calm?0:Math.sin(t*1.6+i*1.3);y+=idle*(6*(1-leave)+4*end);
+    const fr=Math.round(cl(inn)*11);e.style.backgroundPosition=`${(fr%4)/3*100}% ${(fr/4|0)/2*100}%`;
+    e.style.opacity=cl(q*14);e.style.zIndex=now===i?3:2;e.style.transform=`translate(${x}px,${y}px) scale(${k}) rotate(${(1-inn)*-70+idle*2.2}deg)`}
+  // кнопка «плей» в финале
+  const pl=back(seg(p,.925,.975));if(seg(p,.925,.975)>0)now=5;const pe=things[5];pe.style.opacity=seg(p,.925,.935);pe.style.zIndex=4;
+  pe.style.transform=`translate(${cx}px,${(wide?H*.79:H*.545)}px) scale(${(wide?H*.34:M*.42)/400*pl}) rotate(${calm?0:Math.sin(t*2)*3}deg)`;
+  rows.forEach((r,i)=>{const q=i<5?(p-A-i*ST)/ST:seg(p,.92,.97),o=i<5?Math.min(seg(q,.16,.32),1-seg(q,.88,.99)):q;r.classList.toggle("on",o>0);r.style.opacity=o;const d=i<5?(1-out(seg(q,.16,.36)))*46-seg(q,.88,.99)*30:(1-out(q))*46;r.style.transform=wide?`translateY(calc(-50% + ${d}px))`:`translateY(${d}px)`});
+}
+
+/* --- один общий цикл --- */
+let last=0,packOn=false;const chair=$("chair"),point=$("point");
+new IntersectionObserver(e=>heroOn=e.at(-1).isIntersecting).observe($("body"));
+new IntersectionObserver(e=>crewOn=e.at(-1).isIntersecting).observe(crew);
+new IntersectionObserver(e=>packOn=e.at(-1).isIntersecting).observe(pack);
+function loop(ms){const t=ms/1000,raw=t-last,dt=Math.min(.05,raw);last=t;
+  // медленное устройство: рисуем купюры в меньшем разрешении
+  if(heroOn&&raw>.021&&raw<.12){if(++slow>45&&sharp>.8){sharp*=.72;slow=0;farMoney&&farMoney.fit();nearMoney&&nearMoney.fit()}}else if(slow>0)slow-=.5;
+  if(heroOn&&!calm){sx+=(mx-sx)*(1-Math.exp(-dt*5));sy+=(my-sy)*(1-Math.exp(-dt*5));const b=Math.sin(t*1.9)*.004;gust*=Math.exp(-dt*3);farMoney&&farMoney.draw(dt);nearMoney&&nearMoney.draw(dt);
+    $("body").style.transform=`perspective(1100px) rotateY(${sx*7}deg) rotateX(${-sy*5}deg) translateX(${sx*22}px) scale(${1-b},${1+b})`}
+  if(crewOn&&!calm)drawSky(t);
+  if(packOn&&!calm){const g=cl((scrollY-top0)/len);p=calm?g:p+(g-p)*(1-Math.exp(-dt*11));if(Math.abs(g-p)<.0002)p=g;draw(t)}
+  if(!calm){const c=chair.getBoundingClientRect();if(c.top<innerHeight&&c.bottom>0){const k=1-out(seg(innerHeight-c.top,0,innerHeight*.62));chair.style.transform=`translateX(${-k*70}%) rotate(${-k*9}deg)`}
+    const d=point.getBoundingClientRect();if(d.top<innerHeight&&d.bottom>0)point.style.transform=`rotate(${Math.sin(t*1.7)*1.1}deg)`}
+  requestAnimationFrame(loop)}
+const fresh=()=>{size();if(calm)drawSky(0)};addEventListener("resize",fresh);addEventListener("load",fresh);size();if(calm)drawSky(0);else draw(0);requestAnimationFrame(loop);
+let ls=scrollY;addEventListener("scroll",()=>{gust=cl(gust+(scrollY-ls)*.9,-400,400);ls=scrollY},{passive:true});
+</script>
+</body>
+</html>
