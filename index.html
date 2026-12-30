@@ -108,6 +108,13 @@ h1{font-size:clamp(35px,11vw,54px)}
 .bye p{padding-bottom:64px;font-size:19px;line-height:1.35}
 .bye a{color:inherit;font-weight:600;text-underline-offset:4px;overflow-wrap:anywhere}
 
+/* бонус: гайд в открытом доступе */
+.gift{background:radial-gradient(circle at 50% 0,#edf6ef 0,#d9eadd 45%,#c3dbcb 100%);padding:68px var(--pad) 76px;overflow:hidden}
+.gift .txt p{margin:16px 0 24px;max-width:30em}
+.gift .cta{width:100%}
+.gift .book{display:block;width:min(250px,66vw);margin:44px auto 0;transform:rotate(-4deg);border-radius:6px;box-shadow:10px 10px 0 -2px #fff,11px 11px 0 -1px #a9c6b4,0 26px 46px #1b2a2040}
+.gift .book img{width:100%;height:auto;border-radius:6px}
+
 @media(hover:hover) and (pointer:fine){.cta:hover{background:#ffcb4d}}
 @media(min-width:900px){
   :root{--pad:max(56px,calc(50vw - 640px))}
@@ -144,6 +151,9 @@ h1{font-size:clamp(35px,11vw,54px)}
   .buy .cta{width:auto}
   .faq{padding-block:130px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 70px}
   .faq .qs{margin:0;grid-area:1/2/span 2;padding-bottom:110px}.faq summary{font-size:25px;padding:21px 0}
+  .gift{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:70px;align-items:center;padding-block:110px}
+  .gift .txt p{font-size:22px;margin:24px 0 32px}.gift .cta{width:auto}
+  .gift .book{width:min(360px,100%);margin:0 auto}
   .bye{align-self:end;margin-top:40px}.bye img{width:300px;margin-left:-30px}.bye p{padding-bottom:120px;font-size:21px}
 }
 @media(max-width:899px){.crew,.boss,.buy,.faq{padding-top:68px}.crew,.boss{padding-bottom:68px}}
@@ -272,6 +282,15 @@ h1{font-size:clamp(35px,11vw,54px)}
     <details><summary>Можно поделиться скиллом с другом?<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 5l6 6 6-6"/></svg></summary><p>Нет. Он для ваших каналов, передавать и перепродавать его нельзя.</p></details>
   </div>
   <div class="bye"><img src="wave.webp" alt="Mr. Yellow машет рукой" width="460" height="645" loading="lazy"><p>Остался вопрос?<br><a href="https://ig.me/m/mr.yellow_cap">Напишите мне</a></p></div>
+</section>
+
+<section class="gift" id="gift">
+  <div class="txt">
+    <h2>Бонус: 8&nbsp;способов найти нишу</h2>
+    <p>Короткий PDF-гайд: где искать темы для канала и как проверить нишу до первого ролика. Бесплатно, забирайте.</p>
+    <a class="cta" href="8-sposobov-nayti-nishu.pdf" target="_blank" rel="noopener">Открыть гайд</a>
+  </div>
+  <a class="book" href="8-sposobov-nayti-nishu.pdf" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="guide-cover.webp" alt="" width="760" height="1075" loading="lazy"></a>
 </section>
 </main>
 
